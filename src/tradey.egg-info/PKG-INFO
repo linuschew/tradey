@@ -1,0 +1,65 @@
+Metadata-Version: 2.4
+Name: tradey
+Version: 0.1.0
+Summary: Production-oriented Bursa Malaysia AI trading system (real data first)
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: langchain-core>=0.3.0
+Requires-Dist: langgraph>=0.2.0
+Requires-Dist: moomoo-api>=9.4.0
+Requires-Dist: pydantic>=2.7.0
+Requires-Dist: rich>=13.7.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.2.0; extra == "dev"
+
+# Research Verdict and Implementation Baseline
+
+This file consolidates the source-verified outcomes from the prior research round and is the active baseline for implementation decisions.
+
+## Final Architecture Decision
+
+Use a hybrid architecture for v1:
+
+1. Deterministic risk engine as final execution authority.
+2. Multi-agent LLM layer as advisory/research only.
+3. Real-time broker connectivity through Moomoo OpenD.
+4. Human-in-the-loop approval for all REAL mode executions.
+
+## Source-Verified Findings
+
+1. Moomoo OpenD local gateway is mandatory for SDK operations and is a single operational dependency.
+   - Source: https://www.moomoo.com/OpenAPI
+   - Source: https://github.com/Litash/moomoo-api-mcp
+
+2. Paper trading (`SIMULATE`) and live (`REAL`) paths differ and must be explicitly separated.
+   - Source: https://github.com/Litash/moomoo-api-mcp
+   - Source: https://www.moomoo.com/my/paper-trade
+
+3. For real-money systems, deterministic controls must override LLM suggestions.
+   - Source: https://github.com/tauricresearch/tradingagents
+   - Source: https://github.com/langchain-ai/langgraph
+   - Source: https://github.com/quantlib/QuantLib
+
+4. Security posture must include strict secrets handling, redacted logs, and fail-fast startup validation.
+   - Source: https://owasp.org/API-Security/
+   - Source: https://cheatsheetseries.owasp.org/
+
+## Debate Summary
+
+1. Pure LLM debate systems are explainable but can be slower and non-deterministic.
+2. Pure event/rule systems are deterministic and fast but less adaptive.
+3. Hybrid model provides stronger operational safety for Bursa retail trading conditions.
+
+## V1 Scope Lock
+
+1. Market: Bursa Malaysia equities only.
+2. Broker: Moomoo only.
+3. Data: Real data only (no mock feeds).
+4. Execution: paper trading first, guarded live mode later.
+
+## Next Implementation Targets
+
+1. Add session health checks and reconnect strategy for OpenD.
+2. Add order routing module with idempotency keying and audit ledger.
+3. Add Shariah-compliance gate with local cache and fail-safe default deny.
+4. Add LangGraph advisory agents wired to live feeds.

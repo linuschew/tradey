@@ -1,0 +1,3 @@
+[console_scripts]
+tradey-dash = tradey.dashboard:main
+tradey-live = tradey.app:main
